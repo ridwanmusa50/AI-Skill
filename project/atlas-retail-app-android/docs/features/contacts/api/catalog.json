@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "feature": "contacts",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/contacts/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Contact": {
+      "id": "string",
+      "name": "string?",
+      "accounts": "object[]?"
+    }
+  },
+  "operations": [
+    { "id": "listContacts", "method": "GET", "path": "contact-manager/client-api/v2/contacts", "auth": "backbase-session", "success": { "status": 200, "data": "Contact[]" }, "empty": { "status": 200, "data": "Contact[]" }, "errors": [401], "screens": ["1 Pay — pick a saved contact", "Contacts — list"], "notes": "ContactsApi.getContacts. serverUri {apiRoot}/contact-manager." },
+    { "id": "getContact", "method": "GET", "path": "contact-manager/client-api/v2/contacts/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "Contact" }, "errors": [401, 404], "screens": ["2 Contact detail"], "notes": "SDK placeholder is {contactId}." },
+    { "id": "createContact", "method": "POST", "path": "contact-manager/client-api/v2/contacts", "auth": "backbase-session", "body": "Contact", "success": { "status": 200, "data": "Contact" }, "errors": [401, 422], "screens": ["3 Save a contact"] },
+    { "id": "updateContact", "method": "PUT", "path": "contact-manager/client-api/v2/contacts/{id}", "auth": "backbase-session", "body": "Contact", "success": { "status": 200, "data": "Contact" }, "errors": [401, 422], "screens": ["2 Contact — edit"] },
+    { "id": "deleteContact", "method": "DELETE", "path": "contact-manager/client-api/v2/contacts/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401, 404], "screens": ["2 Contact — delete"] },
+    { "id": "filterContacts", "method": "POST", "path": "contact-manager/client-api/v2/contacts/filter", "auth": "backbase-session", "success": { "status": 200, "data": "Contact[]" }, "errors": [401], "screens": ["1 Contacts — search"] }
+  ]
+}

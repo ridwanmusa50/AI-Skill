@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "feature": "digital-onboarding",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/digital-onboarding/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Collection": { "items": "object[]" }
+  },
+  "operations": [
+    {
+      "id": "getFlowCollection",
+      "method": "GET",
+      "path": "client-api/collections/v2/collections/{collectionName}",
+      "auth": "backbase-session",
+      "success": { "status": 200, "data": "Collection" },
+      "errors": [401, 404],
+      "screens": ["1 About You — countries", "2 Personal details — ethnics", "3 Product selector — products"],
+      "notes": "Relative to the flow client base URL, not atlas-cc-onboarding. AboutYouUseCaseDefaultImpl, PersonalDetailCaseDefaultImpl, and ProductSelectorUseCaseDefaultImpl. Credit-card product collections are credit-card-onboarding.listCardProducts."
+    }
+  ]
+}

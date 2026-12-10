@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "feature": "loyalty",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/loyalty/api/api-spec.md",
+  "board": "pending",
+  "types": { "WebUrl": { "url": "string" } },
+  "operations": [
+    { "id": "getLoyaltyUrl", "method": "GET", "path": "/atlas-dis-loyalty-service/client-api/v2/get-loyalty-url", "auth": "backbase-session", "success": { "status": 200, "data": "WebUrl" }, "errors": [401], "screens": ["1 Lifestyle tile"] },
+    { "id": "getSavingsPouchUrl", "method": "GET", "path": "atlas-dis-loyalty-service/client-api/v2/get-savings-pouch-url", "auth": "backbase-session", "success": { "status": 200, "data": "WebUrl" }, "errors": [401], "screens": ["2 Savings pouch tile"] }
+  ]
+}

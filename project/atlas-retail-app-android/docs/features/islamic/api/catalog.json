@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "feature": "islamic",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/islamic/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "KestrlBootstrap": {
+      "apiUrl": "string?",
+      "id": "string?",
+      "firstName": "string?",
+      "lastName": "string?",
+      "clientId": "secret",
+      "clientSecret": "secret"
+    }
+  },
+  "operations": [
+    { "id": "initKestrl", "method": "GET", "path": "atlas-dis-faith-service/client-api/v2/init-kestri-info", "auth": "backbase-session", "success": { "status": 200, "data": "KestrlBootstrap" }, "errors": [401], "screens": ["1 Islamic tile — open webview"] },
+    { "id": "getPersonalProfile", "reuses": "docs/features/profile/api/catalog.json#getPersonalProfile", "screens": ["1 Islamic — name and contact"] },
+    { "id": "getPaymentOrder", "reuses": "docs/features/payments/api/catalog.json#getPaymentOrder", "screens": ["2 Zakat or payment receipt — open by id"] }
+  ]
+}

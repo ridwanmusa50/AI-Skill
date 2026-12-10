@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "feature": "display-name",
+  "kind": "http",
+  "status": "future",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/display-name/api/api-spec.md",
+  "board": "docs/features/display-name/api/display-name-api.figcraft",
+  "types": {
+    "DisplayName": { "displayName": "string?" }
+  },
+  "operations": [
+    {
+      "id": "readArrangementDisplayName",
+      "status": "future",
+      "method": "GET",
+      "path": "arrangement-manager/client-api/v2/productsummary",
+      "auth": "backbase-session",
+      "success": { "status": 200, "data": "DisplayName" },
+      "errors": [401],
+      "screens": ["Future — account title"],
+      "notes": "Future read of the product label on ProductSummaryApi.getProductSummary. The accounts catalog lists that call without displayName. Not an update endpoint."
+    },
+    {
+      "id": "readDuitNowIdDisplayName",
+      "status": "future",
+      "reuses": "docs/features/duitnow/api/catalog.json#inquiryDuitNowId",
+      "screens": ["Future — DuitNow ID label"],
+      "notes": "Inquiry already returns displayName beside accountName. Do not implement a screen for it from the duitnow catalog."
+    },
+    {
+      "id": "readPaymentAdditionDisplayName",
+      "status": "future",
+      "reuses": "docs/features/payments/api/catalog.json#getPaymentOrder",
+      "screens": ["Future — payment counterparty label"],
+      "notes": "Some payment orders carry additions.displayName. The payments catalog uses counterPartyName and favouriteNickName."
+    }
+  ]
+}

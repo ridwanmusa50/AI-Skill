@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "feature": "duitnow",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/duitnow/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Bank": { "bankName": "string?", "rppBankCode": "string?" },
+    "BeneficiaryResult": { "status": "string", "fullName": "string?", "accountIdentifier": "string?" },
+    "QrPayload": {
+      "counterpartyIdentification": "string?",
+      "counterpartyName": "string?",
+      "amount": "string?",
+      "currencyCode": "string?",
+      "paymentType": "string?",
+      "creditorBankCode": "string?"
+    },
+    "ReadQr": { "qrDetails": "QrPayload?" },
+    "GeneratedQr": { "qrCode": "string" },
+    "DuitNowId": {
+      "accountName": "string?",
+      "accountNo": "string?",
+      "accountType": "string?",
+      "bankName": "string?",
+      "proxyRegId": "string?",
+      "proxyStatus": "string?",
+      "proxyType": "string?",
+      "proxyValue": "string?",
+      "bic": "string?",
+      "mbnoChecksum": "string?",
+      "atlas": "bool?"
+    },
+    "BankStatus": { "bankName": "string?", "status": "string?" },
+    "DuitNowConsent": { "consentDuitNowTnC": "bool" }
+  },
+  "operations": [
+    { "id": "getRppBanks", "method": "GET", "path": "/atlas-core-service/client-api/v1/getRppBankList", "auth": "backbase-session", "success": { "status": 200, "data": "Bank[]" }, "empty": { "status": 200, "data": "Bank[]" }, "errors": [401], "screens": ["1 Transfer — pick bank"] },
+    { "id": "validateBeneficiary", "method": "POST", "path": "/beneficiary-validation-service/client-api/v0/validate", "auth": "backbase-session", "success": { "status": 200, "data": "BeneficiaryResult" }, "errors": [401, 422], "screens": ["2 Transfer — account lookup"] },
+    { "id": "getDuitNowTnc", "method": "GET", "path": "atlas-user-extension-service/client-api/v1/consent/duitnow-tnc", "auth": "backbase-session", "success": { "status": 200, "data": "DuitNowConsent" }, "errors": [401], "screens": ["0 Transfer — consent gate"], "notes": "TNCApi. serverUri {apiRoot}/atlas-user-extension-service." },
+    { "id": "putDuitNowTnc", "method": "PUT", "path": "atlas-user-extension-service/client-api/v1/consent/duitnow-tnc", "auth": "backbase-session", "body": "DuitNowConsent", "success": { "status": 200, "data": "DuitNowConsent" }, "errors": [401], "screens": ["0 Transfer — accept consent"] },
+    { "id": "readQr", "method": "POST", "path": "/qr-service/client-api/v1/readQR", "auth": "backbase-session", "success": { "status": 200, "data": "ReadQr" }, "errors": [401, 422], "screens": ["3 Scan QR — decode"] },
+    { "id": "generateQr", "method": "POST", "path": "/qr-service/client-api/v1/duitnow-qr", "auth": "backbase-session", "query": ["qrType"], "success": { "status": 200, "data": "GeneratedQr" }, "errors": [401], "screens": ["4 Receive QR — Static or Dynamic"] },
+    { "id": "inquiryDuitNowId", "method": "POST", "path": "atlas-dis-duitnow-maint-service/client-api/v1/inquiry", "auth": "backbase-session", "success": { "status": 200, "data": "DuitNowId[]" }, "empty": { "status": 200, "data": "DuitNowId[]" }, "errors": [401], "screens": ["5 DuitNow ID — list proxies"], "notes": "DoItNowIdManagementApi. serverUri {apiRoot}/atlas-dis-duitnow-maint-service." },
+    { "id": "duitNowBankStatus", "method": "GET", "path": "atlas-dis-duitnow-maint-service/client-api/v1/bankStatus", "auth": "backbase-session", "success": { "status": 200, "data": "BankStatus[]" }, "errors": [401], "screens": ["5 DuitNow ID — bank availability"] },
+    { "id": "registerDuitNowId", "method": "POST", "path": "atlas-dis-duitnow-maint-service/client-api/v1/register", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["6 DuitNow ID — register"] },
+    { "id": "updateDuitNowId", "method": "POST", "path": "atlas-dis-duitnow-maint-service/client-api/v1/update", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["7 DuitNow ID — update"] },
+    { "id": "transferDuitNowId", "method": "POST", "path": "atlas-dis-duitnow-maint-service/client-api/v1/transfer", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["8 DuitNow ID — switch bank"] }
+  ]
+}

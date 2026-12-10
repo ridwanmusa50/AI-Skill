@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "feature": "pfm",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/pfm/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "PfmBootstrap": { "apiUrl": "string?", "clientId": "secret", "clientSecret": "secret" },
+    "PfmTransactionAttributes": {
+      "clean_description": "string?",
+      "amount": "int?",
+      "currency": "string?",
+      "formatted_amount": "string?",
+      "transaction_datetime": "string?",
+      "reference_no": "string?",
+      "running_balance": "string?",
+      "counterparty_account_no": "string?",
+      "recipient_reference": "string?",
+      "is_recurring": "bool?"
+    },
+    "PfmResource": { "id": "string?", "type": "string?", "attributes": "PfmTransactionAttributes?" },
+    "PfmList": { "data": "PfmResource[]", "links": "PfmLinks?", "meta": "PfmMeta?", "included": "PfmIncluded[]" },
+    "PfmLinks": { "first": "string?", "last": "string?", "prev": "string?", "next": "string?" },
+    "PfmMeta": { "current_page": "int?", "last_page": "int?", "per_page": "int?", "total": "int?", "from": "int?", "to": "int?" },
+    "PfmIncluded": { "id": "string?", "type": "string?", "name": "string?", "icon_url": "string?" },
+    "PfmDetail": { "data": "PfmResource?", "included": "PfmIncluded[]" }
+  },
+  "operations": [
+    { "id": "initPfm", "method": "GET", "path": "atlas-pfm-service/client-api/v2/init-pfm-info", "auth": "backbase-session", "success": { "status": 200, "data": "PfmBootstrap" }, "errors": [401], "screens": ["0 Before any PFM call"] },
+    { "id": "createPfmToken", "method": "POST", "path": "/v1/users/token", "auth": "pfm-hmac", "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["0 Exchange bootstrap for PFM token"] },
+    { "id": "revokePfmToken", "method": "DELETE", "path": "/v1/users/token", "auth": "pfm-bearer", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["Leave PFM"] },
+    { "id": "listPfmCategories", "method": "GET", "path": "/v1/transaction-categories", "auth": "pfm-bearer", "success": { "status": 200, "data": "PfmList" }, "errors": [401], "screens": ["1 Category filter"] },
+    { "id": "listPfmTransactions", "method": "GET", "path": "/v1/transactions", "auth": "pfm-bearer", "query": ["type", "account_no", "page", "records_per_page", "include", "search", "category_ids", "min_amount", "max_amount", "transaction_datetime_from", "transaction_datetime_to"], "success": { "status": 200, "data": "PfmResource[]", "pagination": true }, "empty": { "status": 200, "data": "PfmResource[]" }, "errors": [401], "screens": ["2 Transactions — enter"] },
+    { "id": "getPfmTransaction", "method": "GET", "path": "/v1/transactions/{id}", "auth": "pfm-bearer", "query": ["include"], "success": { "status": 200, "data": "PfmDetail" }, "errors": [401, 404], "screens": ["3 Transaction detail"] },
+    { "id": "patchPfmCategory", "method": "PATCH", "path": "/v1/transactions/{id}", "auth": "pfm-bearer", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["3 Transaction — change category"] },
+    { "id": "spendingCategories", "method": "GET", "path": "/v1/spending-insights/categories", "auth": "pfm-bearer", "query": ["account_no", "account_type", "month"], "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["4 Spending insight — categories"] },
+    { "id": "spendingBanner", "method": "GET", "path": "/v1/spending-insights/accounts/{accountNo}/banner", "auth": "pfm-bearer", "query": ["month"], "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["4 Spending insight — banner"] },
+    { "id": "dismissSpendingBanner", "method": "DELETE", "path": "/v1/spending-insights/accounts/{accountNo}/banner", "auth": "pfm-bearer", "query": ["month"], "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["4 Spending insight — dismiss banner"] },
+    { "id": "spendingTrends", "method": "GET", "path": "/v1/spending-insights/accounts/{accountNo}/trends", "auth": "pfm-bearer", "query": ["from", "to", "interval"], "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["5 Spending insight — trend"] }
+  ]
+}

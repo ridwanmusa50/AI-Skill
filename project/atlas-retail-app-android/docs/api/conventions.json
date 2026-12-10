@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "source": "project-code",
+  "approved": "2026-12-10",
+  "naming": "camelCase",
+  "namingNotes": "Atlas and Backbase client-api JSON is camelCase. Exceptions: kebab-case keys periodic-limits-bounds, electronic-addresses, phone-addresses, postal-addresses. The PFM host uses snake_case (account_no, records_per_page, current_page, clean_description).",
+  "envelope": "raw-resource",
+  "envelopeNotes": "The HTTP body is the resource object or a raw array. There is no { message, data } wrapper. CallResult is the Android client wrapper, not JSON. PFM list calls on the separate PFM host use { data, links, meta, included }.",
+  "dates": "string-as-returned",
+  "dateNotes": "Do not rewrite dates to YYYY-MM-DDTHH:mm:ssZ unless that operation already returns that shape. Card expiredDate, statementDate, and favourite createdDate are opaque strings.",
+  "money": {
+    "lte2dp": "follow-operation",
+    "gte3dp": "string",
+    "notes": "Do not normalize amounts across features. PFM transaction attributes.amount is an integer (minor units) plus currency. DuitNow QR amount and transfer-limit userLimit are strings. Card creditLimit is an integer; availableLimit, outstanding, minimumPayment, statementBalance, and lastPaymentAmount are JSON numbers."
+  },
+  "pagination": {
+    "default": "none",
+    "pfm": {
+      "query": ["page", "records_per_page"],
+      "links": ["first", "last", "prev", "next"],
+      "meta": ["total", "per_page", "current_page", "last_page", "from", "to"]
+    },
+    "paymentOrders": {
+      "header": "Backbase-Cursor",
+      "query": ["status", "paymentTypeGroup", "from", "size", "orderBy", "direction", "query", "amountFrom", "amountTo", "executionDateFrom", "executionDateTo"]
+    }
+  },
+  "errors": {
+    "body": "http-status-only",
+    "notes": "Failures surface as HTTP status on CallResult.Error or Retrofit code. There is no shared { message, errors } body. Map 401 to session expired, 404 to missing id, 422 to validation when that call is a validate/submit."
+  },
+  "detailId": "id",
+  "auth": "backbase-session",
+  "authNotes": "client-api calls use the logged-in Backbase session. PFM data calls use a PFM bearer token from POST /v1/users/token after GET atlas-pfm-service init-pfm-info. Paths are exactly the string passed to RequestBuilder; the client serverUri may already include /api and the service name.",
+  "future": {
+    "displayName": "docs/features/display-name/api/catalog.json"
+  },
+  "wiredServices": {
+    "scanned": "2026-12-10",
+    "notes": "SDK rescan. These serverUri values are constructed in app modules and appear in navigation or a journey module. Their HTTP operations live inside the journey AAR and were not copied, because Atlas Kotlin does not call them. Feature catalogs cover the operations Atlas code or a named client in this repo actually calls.",
+    "services": [
+      { "service": "access-control", "where": "RetailWorkspacesModule" },
+      { "service": "plan-manager", "where": "RetailExperienceManagerModule — ExperienceManagerJourney" },
+      { "service": "places-presentation-service", "where": "RetailPlacesModule — PlacesJourney" },
+      { "service": "appointment", "where": "RetailAppointmentsModule — AppointmentsJourney" },
+      { "service": "rtc", "where": "RetailRTCModule — RTCJourney" },
+      { "service": "billpay-integrator", "where": "RetailBillPayModule — BillPayIntegratorSsoJourney" },
+      { "service": "savvy-money-credit-scorer", "where": "RetailCreditScoreModule — CreditScoreJourney" },
+      { "service": "investment", "where": "WealthDigitalInvestingTradingModule — DigitalInvestingJourney" },
+      { "service": "direct-deposit-switcher", "where": "RetailDirectDepositSwitchModule" },
+      { "service": "household-manager", "where": "RetailHouseholdsModule — HouseholdsJourney" },
+      { "service": "income-expense-analyzer", "where": "RetailFinancialInsightsModule — FinancialInsightsJourney" },
+      { "service": "transaction-category-collector", "where": "RetailFinancialInsightsModule" },
+      { "service": "budget-planner", "where": "RetailFinancialInsightsModule" },
+      { "service": "financial-institution-manager", "where": "AccountsAndTransactionsModule" },
+      { "service": "loan", "where": "AccountsAndTransactionsModule" },
+      { "service": "external-account-aggregator", "where": "AccountsAndTransactionsModule" },
+      { "service": "payment-order-a2a", "where": "RetailMoveMoneyModule" },
+      { "service": "dashboard", "where": "RetailDashboardModule" },
+      { "service": "metric", "where": "RetailEngagementModule and messages metric use case" },
+      { "service": "content-card", "where": "RetailEngagementModule and OverlayModule. Banner fetch in RetailBannerModule is commented out." },
+      { "service": "cards-presentation-service", "where": "RetailCardsManagementModule CardsApi. BMMB card screens use atlas-cards-service and atlas-credit-cards-service in the cards catalog." },
+      { "service": "card-manager", "where": "RetailCardsManagementModule WalletApi. Not the BMMB card screens." }
+    ]
+  }
+}

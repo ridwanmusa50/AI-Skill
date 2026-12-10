@@ -1,0 +1,47 @@
+---
+description: When a Figma link or Figma MCP design context is used — map designs to Atlas Android XML, theme tokens, and shared components
+alwaysApply: true
+---
+
+# Figma → Atlas (BMMB) implementation
+
+When the user pastes a Figma URL, or Figma MCP returns design context / assets, implement the screen for **this** retail banking app — not generic web/React output.
+
+## Hard constraints
+
+1. **XML layouts + ViewBinding** — no new Jetpack Compose screens.
+2. **Theme from `:core:ui`** — use `@color/`, `@dimen/`, `@style/` design tokens. No hardcoded hex, arbitrary `dp`/`sp` that duplicate tokens, or one-off theme attributes.
+3. **Reuse `:core:ui` / `:core:util` first** — `LoadingMaterialButton`, `DialogUtils`, `onClick` / `ViewExt`, `applySystembarsInsetsOnMargin`, `buildOptionalLabel`, `isVisible`, etc. Do not invent parallel helpers.
+4. **Journey architecture** — place UI under the correct `journey/<feature>/` (or journey module). Fragment observes state; ViewModel calls UseCase; Koin wires deps. No business logic in the Fragment.
+5. **Match neighboring screens** — before inventing layout structure, mirror an existing similar screen in the same journey (toolbar, section spacing, list rows, CTA placement).
+
+## Figma MCP asset rules
+
+- If Figma MCP returns a **localhost** URL for an image or SVG, use that source directly when downloading/exporting into `res/`.
+- Do **not** add new icon packs (Material icon libraries, etc.) when assets are already in the Figma payload.
+- Do **not** invent placeholder images when MCP provides asset URLs — export into `drawable` / `drawable-xxhdpi` as appropriate.
+- Prefer vector/SVG → Android Vector Drawable when the asset is an icon; raster for photos/illustrations.
+
+## Mapping checklist (every Figma → code pass)
+
+| Figma | Atlas target |
+|-------|----------------|
+| Frame / screen | `res/layout/*.xml` + Fragment (ViewBinding) |
+| Primary CTA | `LoadingMaterialButton` when loading is possible or full-width primary CTA |
+| Text / labels | `@string/` resources (EN); no hardcoded user-facing strings in Kotlin/XML where project uses strings |
+| Colors / type / spacing | `:core:ui` tokens only |
+| Bottom sheet (simple) | `DialogUtils.showBottomSheet` unless lifecycle/nav needs a `BottomSheetDialogFragment` |
+| Clicks | `onClick { }` from `core.util.ext` (throttled) |
+| Top/bottom pinned chrome | `applySystembarsInsetsOnMargin(isApplyingTop = true)` on AppBar; `isApplyingBottom = true` on bottom scroll/CTA — see `.cursor/rules/21-android-ui-conventions.mdc` §6 |
+| State / API | ViewModel + UseCase + sealed results; `ApiErrorLogger` on UseCase error paths |
+
+## Prompt defaults (assume unless user overrides)
+
+- Module: `:retail` under `journey/<feature>/` unless they name another journey module.
+- Reject React, Tailwind, Compose, or “pixel-perfect absolute positioning” dumps.
+- Prefer **semantic structure** (ConstraintLayout / LinearLayout / Material components already used in the app) over absolute `x/y` from Figma.
+- If a Figma component has no Atlas equivalent: reuse the closest existing pattern, or extend `:core:ui` — do not fork a one-off widget in the journey.
+
+## After implementing a new UI
+
+Remind to run `/imprint` (or imprint skill) so patterns land in `.cursor/ui-registry.md` for later Figma passes.

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "feature": "accounts",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/accounts/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Arrangement": {
+      "id": "string",
+      "currency": "string?",
+      "productId": "string?"
+    },
+    "Transaction": {
+      "id": "string?",
+      "arrangementId": "string?",
+      "description": "string?",
+      "bookingDate": "string?",
+      "amount": "string?",
+      "currency": "string?"
+    }
+  },
+  "operations": [
+    {
+      "id": "getProductSummary",
+      "method": "GET",
+      "path": "arrangement-manager/client-api/v2/productsummary",
+      "auth": "backbase-session",
+      "success": { "status": 200, "data": "Arrangement[]" },
+      "empty": { "status": 200, "data": "Arrangement[]" },
+      "errors": [401],
+      "screens": ["1 Accounts — enter", "Notifications — pick account"],
+      "notes": "gen2-arrangement-client-2 ProductSummaryApi.getProductSummary. serverUri {apiRoot}/arrangement-manager. Called by AtlasNotificationAccountsUseCase."
+    },
+    {
+      "id": "getArrangementsByBusinessFunction",
+      "method": "GET",
+      "path": "arrangement-manager/client-api/v2/productsummary/context/arrangements",
+      "auth": "backbase-session",
+      "query": ["businessFunction", "resourceName", "privilege"],
+      "success": { "status": 200, "data": "Arrangement[]" },
+      "empty": { "status": 200, "data": "Arrangement[]" },
+      "errors": [401],
+      "screens": ["1 Accounts — dashboard tile", "Pay — pick from account"],
+      "notes": "ProductSummaryApi.getArrangementsByBusinessFunction. DashboardTiles calls this."
+    },
+    {
+      "id": "listTransactions",
+      "method": "GET",
+      "path": "transaction-manager/client-api/v3/transactions",
+      "auth": "backbase-session",
+      "query": ["arrangementId", "from", "size", "orderBy", "direction", "query", "state", "bookingDateGreaterThan", "bookingDateLessThan", "creditDebitIndicator"],
+      "success": { "status": 200, "data": "Transaction[]", "pagination": true },
+      "empty": { "status": 200, "data": "Transaction[]" },
+      "errors": [401],
+      "screens": ["2 Account — transactions"],
+      "notes": "transactions-api-v3 TransactionClientApi.getTransactions. serverUri {apiRoot}/transaction-manager. BMMBTransactionsUseCaseImpl. PDF export is the account-statements catalog (v2 custom and v3 SDK)."
+    }
+  ]
+}

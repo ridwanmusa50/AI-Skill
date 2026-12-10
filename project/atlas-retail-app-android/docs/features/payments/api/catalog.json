@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "feature": "payments",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/payments/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "PaymentOrder": {
+      "id": "string",
+      "status": "string?",
+      "paymentType": "string?",
+      "additions": "object?"
+    },
+    "PaymentProgress": { "progressStatus": "string?" },
+    "Favourite": {
+      "id": "string",
+      "favouriteNickName": "string",
+      "paymentType": "string",
+      "originatorAccountIdentification": "string",
+      "originatorAccountSchemeName": "string",
+      "counterPartyName": "string",
+      "counterPartyAccountIdentification": "string",
+      "counterPartyAccountSchemeName": "string",
+      "instructedAmountCurrencyCode": "string",
+      "additions": "string",
+      "createdDate": "string",
+      "updatedDate": "string",
+      "frequentUsed": "int"
+    },
+    "FavouriteList": { "payments": "Favourite[]" },
+    "FavouriteCreated": { "id": "string" },
+    "GlobalLimits": { "limits": "Limit[]", "currency": "string?", "approvalId": "string?" },
+    "Limit": { "alias": "string?", "uuid": "string?", "periodic-limits-bounds": "PeriodicBound?" },
+    "PeriodicBound": { "daily": "string?" },
+    "TransferLimits": {
+      "coolingOffPeriod": "string",
+      "status": "string",
+      "transacationLimitData": "TransferLimitGroups"
+    },
+    "TransferLimitGroups": {
+      "duitNowQR": "UserLimit",
+      "duitNowTransfer": "UserLimit",
+      "intrabank": "UserLimit"
+    },
+    "UserLimit": { "allowedMaxLimit": "string", "limitUUID": "string", "userLimit": "string" }
+  },
+  "operations": [
+    { "id": "validatePayment", "method": "POST", "path": "payment-order-service/client-api/v3/payment-orders/validate", "auth": "backbase-session", "body": "PaymentOrder", "success": { "status": 200, "data": "PaymentOrder" }, "errors": [401, 422], "screens": ["1 Review — validate before confirm"], "notes": "gen2-paymentorder-client-3 PaymentOrdersApi.postValidate. serverUri {apiRoot}/payment-order-service. Request path is /client-api/v3/payment-orders/validate. A form comment still says v2; the client that runs is v3." },
+    { "id": "submitPayment", "method": "POST", "path": "payment-order-service/client-api/v3/payment-orders", "auth": "backbase-session", "body": "PaymentOrder", "success": { "status": 200, "data": "PaymentOrder" }, "errors": [401, 422], "screens": ["1 Review — confirm"], "notes": "PaymentOrdersApi.postPaymentOrders. Header X_MFA is sent empty and filled by transaction signing. HTTP 401 with a transaction-signing payload is the challenge, not a hard failure." },
+    { "id": "getPaymentProgress", "method": "GET", "path": "payment-order-service/client-api/v3/payment-orders/{id}/progress-status", "auth": "backbase-session", "success": { "status": 200, "data": "PaymentProgress" }, "errors": [401, 404], "screens": ["1 Review — wait for confirmation"], "notes": "PaymentOrdersApi.getProgressStatusByPaymentOrderId. progressStatus CONFIRMATIONPENDING or SENDING means keep polling. SDK placeholder is {paymentOrderId}." },
+    { "id": "updatePaymentOrder", "method": "PUT", "path": "payment-order-service/client-api/v3/payment-orders/{id}", "auth": "backbase-session", "body": "PaymentOrder", "success": { "status": 200, "data": "PaymentOrder" }, "errors": [401, 422], "screens": ["1 Review — after transaction signing"], "notes": "PaymentOrdersApi.putPaymentOrderById. Same X_MFA challenge rule as submit." },
+    { "id": "cancelPaymentOrder", "method": "POST", "path": "payment-order-service/client-api/v3/payment-orders/{id}/cancel", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401, 422], "screens": ["3 History — cancel"], "notes": "PaymentOrdersApi.postCancelByPaymentOrderId from the upcoming-payments use case. Scheduled cancel is cancelSchedule, not this call." },
+    { "id": "exportProofOfPayment", "method": "POST", "path": "payment-order-service/client-api/v3/payment-orders/{id}/export", "auth": "backbase-session", "success": { "status": 200, "data": "binary-pdf" }, "errors": [401, 404], "screens": ["3 History — proof of payment"], "notes": "PaymentOrdersApi.exportProofOfPayment. Response is bytes." },
+    { "id": "listPaymentOrders", "method": "GET", "path": "atlas-payment-order-extension/client-api/v3/payment-orders", "auth": "backbase-session", "query": ["status", "paymentTypeGroup", "from", "size", "orderBy", "direction", "query", "amountFrom", "amountTo", "createdByMe", "originatorArrangementId", "counterpartyArrangementId", "executionDateFrom", "executionDateTo"], "success": { "status": 200, "data": "PaymentOrder[]", "pagination": true }, "empty": { "status": 200, "data": "PaymentOrder[]" }, "errors": [401], "screens": ["2 History — enter"], "notes": "HistoryPaymentApi, not PaymentOrdersApi. serverUri {apiRoot}/atlas-payment-order-extension/. Header Backbase-Cursor." },
+    { "id": "getPaymentOrder", "method": "GET", "path": "payment-order-service/client-api/v3/payment-orders/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "PaymentOrder" }, "errors": [401, 404], "screens": ["3 History — open detail"], "notes": "PaymentOrdersApi.getPaymentOrderById. SDK placeholder is {paymentOrderId}." },
+    { "id": "searchSchedules", "method": "POST", "path": "atlas-payment-scheduler-service/client-api/v1/schedule/payment-orders/search", "auth": "backbase-session", "success": { "status": 200, "data": "PaymentOrder[]" }, "errors": [401], "screens": ["4 Scheduled — list"], "notes": "ScheduleApi. serverUri {apiRoot}/atlas-payment-scheduler-service." },
+    { "id": "cancelSchedule", "method": "POST", "path": "atlas-payment-scheduler-service/client-api/v1/schedule/payment-orders/cancel", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401, 422], "screens": ["5 Scheduled — cancel"] },
+    { "id": "searchScheduleHistory", "method": "POST", "path": "atlas-payment-scheduler-service/client-api/v1/schedule/payment-orders/history/search", "auth": "backbase-session", "success": { "status": 200, "data": "PaymentOrder[]" }, "errors": [401], "screens": ["6 Scheduled — history"] },
+    { "id": "getSchedule", "method": "GET", "path": "atlas-payment-scheduler-service/client-api/v1/schedule/payment-orders/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "PaymentOrder" }, "errors": [401, 404], "screens": ["5 Scheduled — detail"] },
+    { "id": "exportScheduleHistory", "method": "POST", "path": "atlas-payment-scheduler-service/client-api/v1/schedule/payment-orders/history/export", "auth": "backbase-session", "success": { "status": 200, "data": "binary-pdf" }, "errors": [401], "screens": ["6 Scheduled — export"] },
+    { "id": "listFavourites", "method": "GET", "path": "atlas-custom-payment-favourite-service/client-api/v1/favourites", "auth": "backbase-session", "query": ["paymentType", "sortBy", "sortOrder"], "success": { "status": 200, "data": "FavouriteList" }, "empty": { "status": 200, "data": "FavouriteList" }, "errors": [401], "screens": ["7 Favourites — list"], "notes": "FavouritesApiClient. serverUri {apiRoot}/atlas-custom-payment-favourite-service." },
+    { "id": "getFavourite", "method": "GET", "path": "atlas-custom-payment-favourite-service/client-api/v1/favourites/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "Favourite" }, "errors": [401, 404], "screens": ["8 Favourites — open"] },
+    { "id": "createFavourite", "method": "POST", "path": "atlas-custom-payment-favourite-service/client-api/v1/favourites", "auth": "backbase-session", "body": "Favourite", "success": { "status": 200, "data": "FavouriteCreated" }, "errors": [401, 422], "screens": ["9 Favourites — save after pay"] },
+    { "id": "updateFavourite", "method": "PUT", "path": "atlas-custom-payment-favourite-service/client-api/v1/favourites/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "Favourite" }, "errors": [401, 422], "screens": ["8 Favourites — rename"] },
+    { "id": "deleteFavourite", "method": "DELETE", "path": "atlas-custom-payment-favourite-service/client-api/v1/favourites/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 404], "screens": ["8 Favourites — delete"] },
+    { "id": "getGlobalLimits", "method": "GET", "path": "limit/client-api/v2/limits/global", "auth": "backbase-session", "success": { "status": 200, "data": "GlobalLimits" }, "errors": [401], "screens": ["10 Limits — bank ceiling"], "notes": "LimitsClientApi. serverUri is {apiRoot}, so the service name is already in the path." },
+    { "id": "postLimitConsumptions", "method": "POST", "path": "limit/client-api/v2/limits/consumptions", "auth": "backbase-session", "success": { "status": 200, "data": "object[]" }, "errors": [401], "screens": ["1 Review — remaining daily limit"] },
+    { "id": "getCustomerLimits", "method": "GET", "path": "atlas-limit-service/client-api/v1/custom-limits/get-customer-limits", "auth": "backbase-session", "success": { "status": 200, "data": "TransferLimits" }, "errors": [401], "screens": ["11 Manage limits — enter"], "notes": "TransferLimitsClientManageApi. serverUri {apiRoot}/atlas-limit-service/." },
+    { "id": "postCustomerLimits", "method": "POST", "path": "atlas-limit-service/client-api/v1/cool-down-service/post-custom-limits", "auth": "backbase-session", "body": "TransferLimitGroups", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["11 Manage limits — save"] }
+  ]
+}

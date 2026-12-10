@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "feature": "credit-card-onboarding",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/credit-card-onboarding/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "InteractionRequest": { "payload": "object", "interactionId": "string?" },
+    "Products": { "products": "object[]" }
+  },
+  "operations": [
+    { "id": "listCardProducts", "method": "GET", "path": "/api/atlas-cc-onboarding/client-api/collections/v2/collections/{collectionName}", "auth": "backbase-session", "success": { "status": 200, "data": "Products" }, "errors": [401, 404], "screens": ["1 Product selector"] },
+    { "id": "cardInteractionAction", "method": "POST", "path": "atlas-cc-onboarding/client-api/interaction/v2/interactions/credit-card/actions/{actionName}", "auth": "backbase-session", "body": "InteractionRequest", "success": { "status": 200, "data": "object" }, "errors": [401, 422], "screens": ["2 Each onboarding step"] },
+    { "id": "usernamePolicy", "method": "GET", "path": "identity-proxy/client-api/v1/identity/policies/username", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["3 Create credentials — username rules"] },
+    { "id": "passwordPolicy", "method": "GET", "path": "identity-proxy/client-api/v1/identity/policies/password", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["3 Create credentials — password rules"] }
+  ]
+}

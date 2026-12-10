@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "feature": "profile",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/profile/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "OwnUser": {
+      "id": "string",
+      "externalId": "string",
+      "fullName": "string",
+      "legalEntityId": "string",
+      "legalEntityName": "string",
+      "preferredLanguage": "string",
+      "username": "string",
+      "additions": "OwnUserAdditions"
+    },
+    "OwnUserAdditions": {
+      "customerType": "string?",
+      "dateOfBirth": "string?",
+      "gender": "string?",
+      "icNumber": "secret",
+      "maskedIcNumber": "string?",
+      "mobileNumber": "secret",
+      "maskedMobileNumber": "string?",
+      "occupationLabel": "string?",
+      "userCIF": "string?",
+      "nationality": "string?"
+    },
+    "PersonalProfile": {
+      "fullName": "string?",
+      "preferredLanguage": "string?",
+      "electronic-addresses": "EmailAddress[]",
+      "phone-addresses": "PhoneAddress[]",
+      "postal-addresses": "PostalAddress[]"
+    },
+    "EmailAddress": { "address": "string?", "type": "string?", "primary": "bool" },
+    "PhoneAddress": { "number": "string?", "type": "string?", "primary": "bool" },
+    "PostalAddress": { "addressLine": "string?", "streetName": "string?", "townName": "string?", "postalCode": "string?", "country": "string?", "type": "string?", "primary": "bool" },
+    "PostalLookup": { "country": "string", "city": "string", "state": "string" },
+    "EmploymentDetails": { "occupationList": "Occupation[]", "employmentSectorList": "Sector[]", "employerList": "Employer[]" },
+    "Occupation": { "label": "string", "occupationCode": "string", "occupationDesc": "string", "subOccupationCode": "string", "subOccupationDesc": "string" },
+    "Sector": { "code": "string", "label": "string", "subcategories": "CodeLabel[]" },
+    "CodeLabel": { "code": "string", "label": "string" },
+    "Employer": { "employerName": "string", "employerCode": "string" }
+  },
+  "operations": [
+    { "id": "getOwnUser", "method": "GET", "path": "/client-api/v2/users/me", "auth": "backbase-session", "success": { "status": 200, "data": "OwnUser" }, "errors": [401], "screens": ["1 Profile — enter", "Kill switch — load user"] },
+    { "id": "getPersonalProfile", "method": "GET", "path": "user-manager/client-api/v2/users/me/profile", "auth": "backbase-session", "success": { "status": 200, "data": "PersonalProfile" }, "errors": [401], "screens": ["2 Contact and address"] },
+    { "id": "lookupPostalCode", "method": "GET", "path": "/client-api/v1/getAddressByPostalCode", "auth": "backbase-session", "query": ["postalCode"], "success": { "status": 200, "data": "PostalLookup" }, "errors": [401, 404], "screens": ["3 Edit address — postal code"] },
+    { "id": "getEmploymentDetails", "method": "GET", "path": "/client-api/v1/employmentDetails", "auth": "backbase-session", "success": { "status": 200, "data": "EmploymentDetails" }, "errors": [401], "screens": ["4 Employment lists"] },
+    { "id": "updateCifDetails", "method": "POST", "path": "/client-api/v1/updateClientDetails", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401, 422], "screens": ["5 Save CIF details"] },
+    { "id": "killSwitch", "method": "POST", "path": "/client-api/v2/users/identities/{internalId}/status", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401, 422], "screens": ["6 Kill switch — confirm"] },
+    { "id": "markPasswordChanged", "method": "PUT", "path": "client-api/v1/updatePasswordChangeDate", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["7 After passcode change"] },
+    { "id": "addOwnEmail", "method": "POST", "path": "user-manager/client-api/v2/users/me/profile/electronic-addresses", "auth": "backbase-session", "body": "EmailAddress", "success": { "status": 200, "data": "EmailAddress" }, "errors": [401, 422], "screens": ["2 Contact — add email"], "notes": "user-manager-api-v2 UserProfileManagementApi.addOwnElectronicAddress. Retail profile uses the /users/me paths. The same client also has /users/{internalId} admin paths; those are not the profile screens." },
+    { "id": "updateOwnEmail", "method": "PUT", "path": "user-manager/client-api/v2/users/me/profile/electronic-addresses/{electronicAddressKey}", "auth": "backbase-session", "body": "EmailAddress", "success": { "status": 200, "data": "EmailAddress" }, "errors": [401, 422], "screens": ["2 Contact — edit email"] },
+    { "id": "deleteOwnEmail", "method": "DELETE", "path": "user-manager/client-api/v2/users/me/profile/electronic-addresses/{electronicAddressKey}", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 404], "screens": ["2 Contact — delete email"] },
+    { "id": "addOwnPhone", "method": "POST", "path": "user-manager/client-api/v2/users/me/profile/phone-addresses", "auth": "backbase-session", "body": "PhoneAddress", "success": { "status": 200, "data": "PhoneAddress" }, "errors": [401, 422], "screens": ["2 Contact — add phone"] },
+    { "id": "updateOwnPhone", "method": "PUT", "path": "user-manager/client-api/v2/users/me/profile/phone-addresses/{phoneAddressKey}", "auth": "backbase-session", "body": "PhoneAddress", "success": { "status": 200, "data": "PhoneAddress" }, "errors": [401, 422], "screens": ["2 Contact — edit phone"] },
+    { "id": "deleteOwnPhone", "method": "DELETE", "path": "user-manager/client-api/v2/users/me/profile/phone-addresses/{phoneAddressKey}", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 404], "screens": ["2 Contact — delete phone"] },
+    { "id": "addOwnPostalAddress", "method": "POST", "path": "user-manager/client-api/v2/users/me/profile/postal-addresses", "auth": "backbase-session", "body": "PostalAddress", "success": { "status": 200, "data": "PostalAddress" }, "errors": [401, 422], "screens": ["3 Address — add"] },
+    { "id": "updateOwnPostalAddress", "method": "PUT", "path": "user-manager/client-api/v2/users/me/profile/postal-addresses/{postalAddressKey}", "auth": "backbase-session", "body": "PostalAddress", "success": { "status": 200, "data": "PostalAddress" }, "errors": [401, 422], "screens": ["3 Address — edit"] },
+    { "id": "deleteOwnPostalAddress", "method": "DELETE", "path": "user-manager/client-api/v2/users/me/profile/postal-addresses/{postalAddressKey}", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 404], "screens": ["3 Address — delete"] },
+    { "id": "changePassword", "method": "POST", "path": "user-manager/client-api/v2/users/identities/password", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 422], "screens": ["8 Change password"], "notes": "IdentityManagementApi.changePassword. Passcode change itself is the identity SDK, then markPasswordChanged." },
+    { "id": "searchAddress", "method": "GET", "path": "address-autocomplete/client-api/v1/address", "auth": "backbase-session", "success": { "status": 200, "data": "PostalAddress[]" }, "empty": { "status": 200, "data": "PostalAddress[]" }, "errors": [401], "screens": ["3 Address — autocomplete"], "notes": "gen2-addressautocomplete-client-1 AddressAutocompleteApi.searchAddress. serverUri {apiRoot}/address-autocomplete. This is separate from lookupPostalCode." }
+  ]
+}

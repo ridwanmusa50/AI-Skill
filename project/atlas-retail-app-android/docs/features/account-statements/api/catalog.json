@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "feature": "account-statements",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/account-statements/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "StatementFile": { "content": "string", "filename": "string" }
+  },
+  "operations": [
+    { "id": "downloadEstatement", "method": "POST", "path": "atlas-estatements-service/client-api/estatement/download", "auth": "backbase-session", "success": { "status": 200, "data": "StatementFile" }, "errors": [401, 404], "screens": ["1 Statements — download one"], "notes": "AccountStatementApi.loadAccountStatementPDF. serverUri {apiRoot}/atlas-estatements-service. Body is JSON. Response is { content, filename }, content is base64." },
+    { "id": "exportTransactionsPdf", "method": "GET", "path": "transaction-manager/client-api/v2/transactions/export", "auth": "backbase-session", "query": ["arrangementId", "orderBy", "exportType", "locale"], "success": { "status": 200, "data": "binary-pdf" }, "errors": [401], "screens": ["2 Transactions — export PDF"], "notes": "AccountStatementApi.downloadAllTransactionAttachment. serverUri {apiRoot}/transaction-manager. Header Accept: application/pdf. Query is fixed to orderBy=checkSerialNumber, exportType=PDF, locale=en_GB." },
+    { "id": "exportTransactionsPdfV3", "method": "GET", "path": "transaction-manager/client-api/v3/transactions/export", "auth": "backbase-session", "query": ["arrangementId", "orderBy"], "success": { "status": 200, "data": "binary-pdf" }, "errors": [401], "screens": ["2 Transactions — journey export"], "notes": "transactions-api-v3 TransactionClientApi.getTransactionsExport. BMMBTransactionsUseCaseImpl.exportTransactions delegates to the OOTB use case on this client. The custom statement screen uses exportTransactionsPdf (v2) instead." }
+  ]
+}

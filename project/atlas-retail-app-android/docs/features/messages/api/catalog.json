@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "feature": "messages",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/messages/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Conversation": { "id": "string", "topic": "string?", "read": "bool?", "subject": "string?" },
+    "Draft": { "id": "string?", "body": "string?", "subject": "string?" },
+    "Topic": { "id": "string", "name": "string?" }
+  },
+  "operations": [
+    { "id": "listConversations", "method": "GET", "path": "messages-service/client-api/v5/message-center/messages/conversations", "auth": "backbase-session", "success": { "status": 200, "data": "Conversation[]" }, "empty": { "status": 200, "data": "Conversation[]" }, "errors": [401], "screens": ["1 Inbox"], "notes": "MessagecenterApi.getConversationThreads. serverUri {apiRoot}/messages-service." },
+    { "id": "unreadConversationCount", "method": "GET", "path": "messages-service/client-api/v5/message-center/messages/unread-conversation-count", "auth": "backbase-session", "success": { "status": 200, "data": "object" }, "errors": [401], "screens": ["1 Inbox — badge"] },
+    { "id": "getConversation", "method": "GET", "path": "messages-service/client-api/v5/message-center/messages/{id}/conversation", "auth": "backbase-session", "success": { "status": 200, "data": "Conversation" }, "errors": [401, 404], "screens": ["2 Open a thread"], "notes": "SDK placeholder is {messageId}." },
+    { "id": "markConversationsRead", "method": "PUT", "path": "messages-service/client-api/v5/message-center/messages/conversations/read", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["1 Inbox — mark read"] },
+    { "id": "deleteConversations", "method": "DELETE", "path": "messages-service/client-api/v5/message-center/messages/conversations", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["1 Inbox — delete"] },
+    { "id": "listTopics", "method": "GET", "path": "messages-service/client-api/v5/message-center/topics", "auth": "backbase-session", "success": { "status": 200, "data": "Topic[]" }, "errors": [401], "screens": ["3 Compose — pick topic"] },
+    { "id": "sendMessage", "method": "POST", "path": "messages-service/client-api/v5/message-center/messages", "auth": "backbase-session", "success": { "status": 200, "data": "Conversation" }, "errors": [401, 422], "screens": ["3 Compose — send"] },
+    { "id": "replyMessage", "method": "POST", "path": "messages-service/client-api/v5/message-center/messages/{id}/reply", "auth": "backbase-session", "success": { "status": 200, "data": "Conversation" }, "errors": [401, 422], "screens": ["2 Thread — reply"] },
+    { "id": "listDrafts", "method": "GET", "path": "messages-service/client-api/v5/message-center/messages/drafts", "auth": "backbase-session", "success": { "status": 200, "data": "Draft[]" }, "empty": { "status": 200, "data": "Draft[]" }, "errors": [401], "screens": ["4 Drafts"] },
+    { "id": "saveDraft", "method": "POST", "path": "messages-service/client-api/v5/message-center/messages/drafts", "auth": "backbase-session", "body": "Draft", "success": { "status": 200, "data": "Draft" }, "errors": [401, 422], "screens": ["3 Compose — save draft"] },
+    { "id": "deleteDrafts", "method": "DELETE", "path": "messages-service/client-api/v5/message-center/messages/drafts", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["4 Drafts — delete"] }
+  ]
+}

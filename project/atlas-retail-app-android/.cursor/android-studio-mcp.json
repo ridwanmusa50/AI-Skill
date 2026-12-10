@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "C:\\Users\\ridwa\\AppData\\Local\\codegraph\\current\\bin\\codegraph.cmd",
+      "args": [
+        "serve",
+        "--mcp",
+        "--path",
+        "$PROJECT_DIR$"
+      ]
+    }
+  }
+}

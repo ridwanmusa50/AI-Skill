@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "feature": "fms",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/fms/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "FmsAnalyze": { "riskResult": "FmsRisk?", "identificationData": "object?", "requiredCredential": "object?", "deviceResult": "object?" },
+    "FmsRisk": { "riskScore": "int?", "riskScoreBand": "string?", "triggeredRule": "object?" },
+    "FmsChallenge": { "challengeQuestion": "object?" },
+    "FmsAuthenticate": { "authenticationResult": "object?", "error": "object?" }
+  },
+  "operations": [
+    { "id": "fmsAnalyze", "method": "POST", "path": "/atlas-fms-service/client-api/v1/fms/analyze", "auth": "backbase-session", "success": { "status": 200, "data": "FmsAnalyze" }, "errors": [401], "screens": ["1 After payment validate — risk check"] },
+    { "id": "fmsChallenge", "method": "POST", "path": "/atlas-fms-service/client-api/v1/fms/challenge", "auth": "backbase-session", "success": { "status": 200, "data": "FmsChallenge" }, "errors": [401], "screens": ["2 Step-up — show question"] },
+    { "id": "fmsAuthenticate", "method": "POST", "path": "/atlas-fms-service/client-api/v1/fms/authenticate", "auth": "backbase-session", "success": { "status": 200, "data": "FmsAuthenticate" }, "errors": [401, 422], "screens": ["3 Step-up — submit answer"] }
+  ]
+}

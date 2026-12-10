@@ -1,0 +1,45 @@
+{
+  "models": [
+    {
+      "title": "GLM 5.2 (Cloud)",
+      "provider": "ollama",
+      "model": "glm-5.2:cloud",
+      "apiBase": "http://localhost:11434",
+      "apiKey": "ollama",
+      "description": "Default. 1M context, tools + thinking. Best for long sessions like full-feature refactoring."
+    },
+    {
+      "title": "Kimi K2.7 Code (Cloud)",
+      "provider": "ollama",
+      "model": "kimi-k2.7-code:cloud",
+      "apiBase": "http://localhost:11434",
+      "apiKey": "ollama",
+      "description": "Coding-focused + vision. Best for Android layouts — can see screenshots/UI mocks. Tools + thinking."
+    },
+    {
+      "title": "Qwen 3.5 (Cloud)",
+      "provider": "ollama",
+      "model": "qwen3.5:cloud",
+      "apiBase": "http://localhost:11434",
+      "apiKey": "ollama",
+      "description": "122B multimodal (vision + tools + thinking). Strong all-round coding. Good for Kotlin/Java + UI review."
+    },
+    {
+      "title": "Gemma 4 (Cloud)",
+      "provider": "ollama",
+      "model": "gemma4:cloud",
+      "apiBase": "http://localhost:11434",
+      "apiKey": "ollama",
+      "description": "Vision + audio + tools + thinking. Good for UI work, accessibility, multimodal tasks."
+    },
+    {
+      "title": "MiniMax M3 (Cloud)",
+      "provider": "ollama",
+      "model": "minimax-m3:cloud",
+      "apiBase": "http://localhost:11434",
+      "apiKey": "ollama",
+      "description": "1M context + vision + tools. Best for very long sessions (multi-file refactoring, whole-module review)."
+    }
+  ],
+  "defaultModel": "glm-5.2:cloud"
+}

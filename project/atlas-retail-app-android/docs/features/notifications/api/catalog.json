@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "feature": "notifications",
+  "kind": "http",
+  "conventions": "docs/api/conventions.json",
+  "mirror": "docs/features/notifications/api/api-spec.md",
+  "board": "pending",
+  "types": {
+    "Notification": { "id": "string", "read": "bool?", "title": "string?", "message": "string?", "createdOn": "string?" },
+    "UnreadCount": { "unread": "int?" },
+    "NotificationPreference": { "id": "string?", "active": "bool?" }
+  },
+  "operations": [
+    { "id": "listNotifications", "method": "GET", "path": "notifications-service/client-api/v3/notifications", "auth": "backbase-session", "success": { "status": 200, "data": "Notification[]" }, "empty": { "status": 200, "data": "Notification[]" }, "errors": [401], "screens": ["1 Notification list"], "notes": "NotificationsApi.getNotifications. serverUri {apiRoot}/notifications-service. Gen2NotificationClient3NotificationsUseCase." },
+    { "id": "unreadNotificationCount", "method": "GET", "path": "notifications-service/client-api/v3/notifications/unread-count", "auth": "backbase-session", "success": { "status": 200, "data": "UnreadCount" }, "errors": [401], "screens": ["1 Notification list — badge"] },
+    { "id": "markNotificationRead", "method": "PATCH", "path": "notifications-service/client-api/v3/notifications/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "Notification" }, "errors": [401, 404], "screens": ["2 Open a notification"] },
+    { "id": "markNotificationsRead", "method": "PUT", "path": "notifications-service/client-api/v3/notifications/read", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401], "screens": ["1 Notification list — mark read"] },
+    { "id": "deleteNotification", "method": "DELETE", "path": "notifications-service/client-api/v3/notifications/{id}", "auth": "backbase-session", "success": { "status": 200, "data": "empty" }, "errors": [401, 404], "screens": ["2 Delete a notification"] },
+    { "id": "listNotificationPreferences", "method": "GET", "path": "engagement/client-api/v1/notification-preferences", "auth": "backbase-session", "success": { "status": 200, "data": "NotificationPreference[]" }, "errors": [401], "screens": ["3 Notification settings"], "notes": "NotificationPreferenceApi.getNotificationPreferences. serverUri {apiRoot}/engagement." },
+    { "id": "createNotificationPreference", "method": "POST", "path": "engagement/client-api/v1/notification-preferences", "auth": "backbase-session", "body": "NotificationPreference", "success": { "status": 200, "data": "NotificationPreference" }, "errors": [401, 422], "screens": ["3 Notification settings — turn on"] },
+    { "id": "updateNotificationPreference", "method": "PUT", "path": "engagement/client-api/v1/notification-preferences/{id}", "auth": "backbase-session", "body": "NotificationPreference", "success": { "status": 200, "data": "NotificationPreference" }, "errors": [401, 422], "screens": ["3 Notification settings — save"] }
+  ]
+}
