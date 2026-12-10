@@ -1,0 +1,135 @@
+---
+description: Atlas Android UI/API conventions — Parcelable, clicks, insets, visibility, ApiErrorLogger
+alwaysApply: true
+---
+
+# Android UI conventions (Atlas / BMMB)
+
+Apply when writing or refactoring Fragments, Activities, bottom sheets, XML buttons, and UseCases.
+Helpers live in `core/util/.../ext/ViewExt.kt` unless noted.
+
+## 1. Parcelable from arguments / Intent extras
+
+Prefer `getParcelableCompat` from `com.backbase.retail.core.util.ext`.
+
+Do **not** write SDK-version branches for `getParcelable`:
+
+```kotlin
+// ❌ Avoid
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    arguments?.getParcelable(ARG_TRANSACTION, Transaction::class.java)
+} else {
+    @Suppress("DEPRECATION")
+    arguments?.getParcelable(ARG_TRANSACTION)
+}
+
+// ✅ Use
+arguments?.getParcelableCompat(ARG_TRANSACTION)
+// Intent extras:
+intent.extras?.getParcelableCompat<MyType>(EXTRA_KEY)
+```
+
+Same rule when you find existing TIRAMISU/`getParcelable` branches — replace with `getParcelableCompat`.
+
+## 2. Simple bottom sheets
+
+If the sheet is simple (no complex Fragment lifecycle / nested nav / retained state), use:
+
+`DialogUtils.showBottomSheet(...)` from `com.backbase.retail.core.util.DialogUtils`
+
+Bind stub content with ViewBinding (e.g. `SomeLayoutBinding.bind(stubView)`), not `findViewById`, unless the ID is a framework/Material host (`design_bottom_sheet`, `android.R.id.content`).
+
+Use a dedicated `BottomSheetDialogFragment` only when lifecycle, arguments, or navigation require it.
+
+## 3. Buttons — LoadingMaterialButton
+
+Prefer `com.backbase.retail.core.ui.custom.LoadingMaterialButton` for primary/action buttons (XML + Kotlin) when the control may show loading, or for new full-width CTAs that match existing BMMB patterns.
+
+Do not introduce a plain `MaterialButton` for those cases if `LoadingMaterialButton` already fits the screen pattern.
+
+## 4. Clicks — prefer `onClick` (throttled)
+
+Convert `setOnClickListener` to `onClick` from `com.backbase.retail.core.util.ext` — it throttles by default and avoids double taps.
+
+```kotlin
+// ❌ Avoid
+btnContinue.setOnClickListener { submit() }
+
+// ✅ Use
+btnContinue.onClick { submit() }
+```
+
+Use `onClick(isThrottling = false) { ... }` only when throttle must be disabled.
+
+## 5. Optional labels — `buildOptionalLabel`
+
+For labels that need an “(optional)” suffix in `typography_support` color (e.g. Address Line 2 (optional)), use `Context.buildOptionalLabel(@StringRes mainTitleRes)`:
+
+```kotlin
+tvAddressLine2Label.text = buildOptionalLabel(R.string.address_line_2)
+```
+
+Do not hand-roll Spannable + `typography_support` for this pattern.
+
+## 6. System bars — `applySystembarsInsetsOnMargin`
+
+Apply insets to the view that sits against that edge. Defaults are **all false** — you must pass the edge you want.
+
+```kotlin
+// ✅ Top chrome (AppBar / toolbar) — avoid status bar overlap
+binding.appBar.applySystembarsInsetsOnMargin(isApplyingTop = true)
+
+// ✅ Bottom chrome (scroll content / primary CTA) — avoid nav bar / IME overlap
+binding.contentScrollView.applySystembarsInsetsOnMargin(isApplyingBottom = true)
+binding.btnContinue.applySystembarsInsetsOnMargin(isApplyingBottom = true)
+```
+
+```kotlin
+// ❌ Wrong — defaults leave top unset, so this applies NO insets (silent no-op)
+binding.appBar.applySystembarsInsetsOnMargin(
+    isApplyingLeft = false,
+    isApplyingRight = false,
+    isApplyingBottom = false,
+)
+
+// ❌ Wrong — do not put bottom insets on the AppBar; put them on the bottom-most view
+binding.appBar.applySystembarsInsetsOnMargin(isApplyingBottom = true)
+```
+
+Reference: `PfmTransactionsListFragment`, `PfmTransactionsSearchFragment`, `PfmSpendingInsightFragment`.
+
+## 7. Visibility — prefer `isVisible`
+
+When Kotlin only toggles `View.VISIBLE` / `View.GONE`, use `isVisible`:
+
+```kotlin
+// ❌ Avoid
+errorView.visibility = View.VISIBLE
+errorView.visibility = View.GONE
+
+// ✅ Use
+errorView.isVisible = true
+errorView.isVisible = false
+```
+
+Keep `View.INVISIBLE` explicit when the layout space must be reserved.
+
+## 8. UseCase API errors — `ApiErrorLogger`
+
+In UseCases, when a `CallResult` is `Error` or `None`, log via `com.backbase.retail.core.util.ApiErrorLogger` before mapping to the sealed result:
+
+```kotlin
+when (val callResult = api.someCall().executeAsSuspended()) {
+    is CallResult.Success -> { /* ... */ }
+    is CallResult.Error -> {
+        ApiErrorLogger.logCallResultError("Fetch $actionName", callResult)
+        // then map to ServerError / NoInternet / etc.
+    }
+    is CallResult.None -> {
+        ApiErrorLogger.logNoResponse("Fetch $actionName")
+        // then map to ServerError / etc.
+    }
+}
+```
+
+Do not skip logging on API failure paths. Do not log request payloads or PII — operation name + code/message only (as `ApiErrorLogger` already does).

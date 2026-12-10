@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "workspaceOpen": [
+      {
+        "command": ".cursor/hooks/session-start-codegraph.ps1"
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/session-start-codegraph.ps1"
+      }
+    ]
+  }
+}

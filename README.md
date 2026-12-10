@@ -11,9 +11,10 @@ Private copy of the AI configuration from this machine. The repo is the backup. 
 | `ANDROID_RULES.md` | `C:\Users\<you>\StudioProjects\ANDROID_RULES.md` |
 | `project/atlas-retail-app-android/AGENTS.md` | the project root |
 | `project/atlas-retail-app-android/.cursor` | the project `.cursor` |
+| `project/atlas-retail-app-android/.agents` | the project `.agents` |
 | `project/atlas-retail-app-android/docs` | the project `docs` |
 
-`atlas-retail-app-android/.agents` is not a second copy. On the source machine it is a junction to that project's `.cursor`. Recreate it:
+On the source machine, the project `.agents` folder is a junction to that project's `.cursor`, so the backup stores the same files under both names. After copying the files, you can keep both folders, or replace `.agents` with the junction:
 
 ```powershell
 New-Item -ItemType Junction -Path .agents -Target .cursor

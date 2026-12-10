@@ -1,0 +1,72 @@
+---
+description: Debounced search-as-you-type in ViewModels — Kotlin Flow pipeline (debounce → distinctUntilChanged → collectLatest). Apply when implementing or reviewing search bars, query fields, or typeahead that hit an API.
+globs: "**/*Search*ViewModel*.kt,**/*ViewModel*.kt"
+alwaysApply: false
+---
+
+# Debounced search (Atlas / Kotlin Flow)
+
+Use this pattern for **search-as-you-type** that calls a UseCase/API. Do **not** debounce with `Handler`, `TextWatcher` + `postDelayed`, or a raw `Job` + `delay` loop for new search screens.
+
+## Required pipeline
+
+```text
+MutableStateFlow(query) → debounce → distinctUntilChanged → collectLatest / flatMapLatest / mapLatest → UseCase
+```
+
+| Operator | Role |
+|---|---|
+| `debounce` | Wait until typing pauses (default **300ms**) |
+| `distinctUntilChanged` | Skip re-search when the debounced value equals the last one |
+| `collectLatest` / `flatMapLatest` / `mapLatest` | Cancel in-flight work so stale responses cannot overwrite newer results |
+
+## Do
+
+```kotlin
+private val searchQuery = MutableStateFlow("")
+
+init {
+    viewModelScope.launch {
+        searchQuery
+            // Blank clears immediately; typing waits for debounce
+            .debounce { q -> if (q.isBlank()) 0L else SEARCH_DEBOUNCE_MS }
+            .distinctUntilChanged() // OK: after debounce this is Flow, not StateFlow
+            .collectLatest { query ->
+                if (query.isBlank()) {
+                    resetResults()
+                    return@collectLatest
+                }
+                loadSearch(query)
+            }
+    }
+}
+
+fun onSearchQueryChanged(query: String) {
+    val trimmed = query.trim()
+    searchQuery.value = trimmed
+    _state.update { it.copy(searchQuery = trimmed) }
+}
+```
+
+Reference implementation: `retail/.../pfm/transactions/PfmTransactionsSearchViewModel.kt`
+
+## Don't
+
+```kotlin
+// ❌ ERROR — StateFlow already conflates; kotlinx marks this DeprecationLevel.ERROR
+searchQuery.distinctUntilChanged().debounce(300)
+
+// ❌ Junior — Handler / TextWatcher debounce for new search
+handler.postDelayed(runnable, 300)
+
+// ❌ Race-prone — launch a new Job per keystroke without cancelling the previous search
+viewModelScope.launch { delay(300); useCase.search(query) }
+```
+
+## Rules of thumb
+
+1. **Never** call `distinctUntilChanged()` as the *first* operator on a `StateFlow`. Apply it **after** `debounce` (cold `Flow`).
+2. Prefer `debounce { }` timeout selector so **blank → 0ms** (immediate clear) and **non-blank → 300ms**.
+3. Put pagination / “load more” **outside** the debounce pipeline; only the query stream is debounced.
+4. Test with `StandardTestDispatcher`: assert no API call before debounce elapses; assert clear does not wait for full debounce; assert a slower first search cannot overwrite a newer query (`collectLatest` cancellation).
+5. Do **not** extract a `:core:util` helper until a second call site needs the same API (YAGNI).

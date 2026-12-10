@@ -1,0 +1,48 @@
+---
+description: Prefer shared APIs in :core:ui and :core:util; no duplicate helpers in journeys
+alwaysApply: true
+---
+
+# Core shared packages (`:core:ui`, `:core:util`)
+
+`:core:ui` and `:core:util` are the **canonical shared libraries** for code reused across journeys and modules (`:retail`, `*-journey`, digital-application, etc.).
+
+## Required before writing or reviewing code
+
+1. **Search first** — Before adding a helper, extension, formatter, dialog util, button, ViewBinding pattern, color/dimen/style, or similar, check whether it already exists in:
+   - `core/util/...` (`com.backbase.retail.core.util` — e.g. `DateTimeFormatUtils`, `DialogUtils`, `ViewExt`, `ApiErrorLogger`)
+   - `core/ui/...` (`com.backbase.retail.core.ui` — e.g. `LoadingMaterialButton`, design tokens)
+   - **the same module / feature package** — `utils/`, `ext/`, `common/`, base activities, and other `protected`/`internal`/`public` open helpers already in that journey
+2. **Reuse** — Call / import the existing shared API. Do **not** copy-paste or re-implement the same logic in a journey or `:retail` package.
+3. **Extend shared, don’t fork** — If behavior is close but incomplete, improve the shared function in `:core:util` / `:core:ui` (with tests) and migrate callers, rather than adding a near-duplicate elsewhere.
+4. **Code review** — Flag local duplicates of shared utilities as must-fix. Prefer migrating call sites to `:core:*` over leaving parallel implementations.
+5. **New shared code** — Put cross-module utilities and reusable UI in `:core:util` or `:core:ui`, not in a single journey package.
+
+## `/simplify` — reuse axis (mandatory)
+
+When running `/simplify` (or any simplification / dead-code / reuse pass), the **reuse reviewer must explicitly search** before keeping or adding local helpers:
+
+| Search order | Where |
+|--------------|--------|
+| 1 | `:core:util` — `DialogUtils`, `ViewExt`, formatters, `ApiErrorLogger`, etc. |
+| 2 | `:core:ui` — buttons, tokens, shared layouts/drawables/custom views |
+| 3 | **Current module / feature** — e.g. `retail/.../utils`, `.../ext`, `.../common`, sibling base classes, `protected` helpers on a shared activity |
+
+Report as: `file:line — local helper X — reuse Y from :core:util|:core:ui|module` (or `PASS` if nothing applies). Prefer migrating to an existing public/open API over a near-duplicate in the feature file.
+
+## Examples
+
+```kotlin
+// ❌ Avoid — local date patterns in a journey adapter
+DateTimeFormatter.ofPattern("MMMM d, yyyy, hh:mm a", Locale.ENGLISH)
+
+// ✅ Use — shared util
+formatDateTime(raw, formatTarget = DateTimeFormats.DISPLAY_DATE_TIME)
+```
+
+```kotlin
+// ❌ Avoid — plain MaterialButton + setOnClickListener when shared patterns exist
+// ✅ Use — LoadingMaterialButton + onClick from core.util.ext (see android-ui-conventions)
+```
+
+Design tokens (`@color/`, `@dimen/`, `@style/`) come from `:core:ui` — no hardcoded hex for shared UI.

@@ -1,0 +1,36 @@
+---
+description: Mandatory CodeGraph usage for code exploration in Atlas Android
+alwaysApply: true
+---
+
+# CodeGraph — mandatory for code exploration
+
+This project has a **local CodeGraph index** (`.codegraph/`). The session hook writes `.cursor/codegraph-status.md` on first run — read it if present, but don't assume it exists.
+
+## When to use CodeGraph first
+
+Before `Grep`, `SemanticSearch`, or reading multiple files to map structure, call **`codegraph_explore`** (MCP) or run `codegraph explore "<query>"` (CLI) when the question is about:
+
+- How a class, function, or journey works
+- Call paths, callers, callees, blast radius
+- Cross-module wiring (Koin, routers, UseCases, fragments)
+- Impact of changing a symbol
+
+## Workflow
+
+1. **Explore** — `codegraph_explore` with a specific query (symbol name + intent).
+2. **Trust results** — returned source is current; do not re-grep to verify unless a staleness banner says to `Read` a file.
+3. **Read** — only files CodeGraph did not return or that are flagged stale.
+4. **Edit** — after edits, index auto-syncs (~2s); prefer fresh `codegraph_explore` over re-scanning the tree.
+
+## When grep/read is still correct
+
+- Exact string literals, resource IDs, XML layouts, `strings.xml`
+- `gradle` / build config / CI
+- Backbase SDK internals (AARs not indexed)
+- Koin runtime-only bindings (graph may be incomplete)
+
+## Security
+
+- Index is **100% local**; telemetry is **disabled**.
+- Never commit `.codegraph/`.
